@@ -412,7 +412,7 @@
       color: rgba(255, 255, 255, 0.85);
     }
 
-    /* ── 3. TRIMMED HEIST SCENE + PRESS ENTER TO PLAY PROMPT ── */
+    /* ── 3. TRIMMED HEIST SCENE (FUNERAL REMOVED) + PRESS ENTER TO PLAY PROMPT ── */
     #hud-ready {
       position: fixed;
       inset: 0;
@@ -638,10 +638,10 @@
 
   <!-- VIDEO STAGE -->
   <div class="video-stage" aria-hidden="true">
-    <!-- 1. GTA V Loading screen video (Michael, Trevor, Franklin artwork — trimmed before end) -->
+    <!-- 1. GTA V Loading screen video (Michael, Trevor, Franklin artwork) -->
     <video id="video-gta" class="bg-video" src="gta5-loading.mp4" preload="auto" playsinline></video>
 
-    <!-- 2. Trimmed GTA V Story Mode opening (only the guns/heist scene, last funeral/ending part trimmed out) -->
+    <!-- 2. Story Mode Heist clip (0:14 -> 6:30, entire funeral scene from 6:35 onward cut out) -->
     <video id="video-story" class="bg-video" src="gta5-story.mp4" preload="auto" playsinline></video>
     <div id="wrap-story-yt" class="yt-wrap">
       <div id="player-story-yt" class="yt-frame-cover"></div>
@@ -676,7 +676,7 @@
     </div>
   </div>
 
-  <!-- 3. TRIMMED GUNS/HEIST SCENE + PRESS ENTER TO PLAY PROMPT -->
+  <!-- 3. STORY MODE HEIST SCENE + PRESS ENTER TO PLAY PROMPT -->
   <div id="hud-ready">
     <div class="ready-badge">Story Mode Ready &bull; 1.00 GB Loaded</div>
     <button id="btn-press-enter" class="press-enter-btn" type="button">
@@ -706,14 +706,14 @@
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    const STORY_YT_ID = 'eVtEKMUp08s';      // GTA 5 PS5 - Prologue
-    const STORY_CLIP_START_SEC = 18;        // Starts right where masked crew enters bank with guns
-    const STORY_CLIP_END_SEC = 58;          // Trims out the entire rest/ending of the video (cuts off at 0:58)
+    const STORY_YT_ID = 'eVtEKMUp08s';      // GTA 5 PS5 - Mission #1 - Prologue (Heist)
+    const STORY_CLIP_START_SEC = 14;        // Starts right when the masked heist crew enters with guns (0:14)
+    const STORY_CLIP_END_SEC = 390;         // Cuts off at 6:30 right before the funeral scene (6:35 - 8:02)
     const RICK_YT_ID = 'dQw4w9WgXcQ';       // Fallback Rickroll if rickroll.mp4 is not uploaded
 
     const LOADING_DURATION_MS = 60000;      // 1 minute (60s) loading bar from 0% -> 100%
     const COMPLETE_FLASH_MS = 850;          // Brief 0.85s flash showing 100% Complete
-    const STORY_PROMPT_DELAY_MS = 3500;     // 3.5s of the guns/heist clip before "PRESS ENTER TO PLAY" appears
+    const STORY_PROMPT_DELAY_MS = 3500;     // 3.5s into the heist clip before "PRESS ENTER TO PLAY" appears
     const TOTAL_GAME_MB = 1024;             // 1.00 GB = 1024 MB
     const COUNT_KEY = 'gta5_ricks_count_v1';
 
@@ -786,7 +786,7 @@
       fileWarning.classList.add('show');
     });
 
-    // Enforce trim on gta5-loading.mp4 so it only loops the character artwork (Michael, Trevor, Franklin with guns)
+    // Keep gta5-loading.mp4 inside the character artwork window (Michael, Trevor, Franklin with guns)
     videoGta.addEventListener('timeupdate', () => {
       if (currentPhase !== 'loading') return;
       if (Number.isFinite(videoGta.duration) && videoGta.duration > 70 && videoGta.currentTime >= 66) {
@@ -799,11 +799,14 @@
       hasLocalStory = false;
     });
 
-    // Enforce trim on local gta5-story.mp4 so the last funeral/ending part never plays
+    // Cut out the funeral scene (6:35+) on local gta5-story.mp4 whether full or pre-trimmed
     videoStory.addEventListener('timeupdate', () => {
       if (currentPhase !== 'story' && currentPhase !== 'ready') return;
-      if (videoStory.currentTime >= STORY_CLIP_END_SEC) {
-        videoStory.currentTime = STORY_CLIP_START_SEC;
+      const isFullUntrimmed = Number.isFinite(videoStory.duration) && videoStory.duration > 400;
+      const maxAllowed = isFullUntrimmed ? STORY_CLIP_END_SEC : Math.max(1, videoStory.duration - 0.25);
+      const loopStart = isFullUntrimmed ? STORY_CLIP_START_SEC : 0;
+      if (videoStory.currentTime >= maxAllowed) {
+        videoStory.currentTime = loopStart;
       }
     });
 
@@ -1015,17 +1018,17 @@
         videoGta.classList.remove('visible');
 
         if (hasLocalStory) {
-          // Play only the trimmed guns/heist opening of local gta5-story.mp4
-          const localStart = (Number.isFinite(videoStory.duration) && videoStory.duration > 70) ? STORY_CLIP_START_SEC : 0;
+          // Play Story Mode Heist (0:14 -> 6:30 if full video, or 0:00 -> end if already trimmed)
+          const isFullUntrimmed = Number.isFinite(videoStory.duration) && videoStory.duration > 400;
           try {
-            videoStory.currentTime = localStart;
+            videoStory.currentTime = isFullUntrimmed ? STORY_CLIP_START_SEC : 0;
           } catch (_) {}
           videoStory.muted = false;
           videoStory.volume = 0.95;
           videoStory.classList.add('visible');
           videoStory.play().catch(() => {});
         } else {
-          // Play trimmed YouTube clip (0:18 -> 0:58: Michael & Trevor with guns, trimming out the last part)
+          // Play YouTube Heist clip (0:14 -> 6:30, cutting out the funeral at 6:35+)
           wrapStoryYt.classList.add('visible');
           if (storyYtPlayer && typeof storyYtPlayer.loadVideoById === 'function') {
             storyYtPlayer.unMute();
@@ -1036,7 +1039,7 @@
               endSeconds: STORY_CLIP_END_SEC
             });
           }
-          // Loop strictly within the trimmed guns/heist window if user waits before pressing Enter
+          // Loop strictly within the heist window (0:14 -> 6:30) so the funeral never plays
           clipTrimTimer = setInterval(() => {
             if ((currentPhase === 'story' || currentPhase === 'ready') && storyYtPlayer && typeof storyYtPlayer.getCurrentTime === 'function') {
               const cur = storyYtPlayer.getCurrentTime();
@@ -1047,7 +1050,7 @@
           }, 400);
         }
 
-        // After 3.5s of the guns/heist scene, show "PRESS ENTER TO PLAY"
+        // Show "PRESS ENTER TO PLAY" after 3.5s of the heist scene
         promptTimer = setTimeout(() => {
           currentPhase = 'ready';
           hudReady.classList.add('active');
@@ -1060,7 +1063,7 @@
       clearTimers();
       currentPhase = 'rick';
 
-      // Abruptly stop GTA V loading & trimmed Prologue videos
+      // Abruptly stop GTA V loading & Story Mode Heist videos
       videoGta.pause();
       videoGta.classList.remove('visible');
       videoStory.pause();

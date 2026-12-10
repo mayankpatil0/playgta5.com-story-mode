@@ -7,7 +7,7 @@
   <title>Grand Theft Auto V — PC Edition</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -18,6 +18,7 @@
     :root {
       --gta-gold: #f0b429;
       --gta-green: #5ca946;
+      --gta-red: #e53935;
       --text-main: #ffffff;
       --text-muted: rgba(255, 255, 255, 0.72);
     }
@@ -177,7 +178,7 @@
       font-size: 1rem;
     }
 
-    /* ── VIDEO STAGE (100% YOUTUBE IFRAME PLAYERS) ── */
+    /* ── VIDEO STAGE (100% YOUTUBE LINKS — ZERO DOWNLOADS NEEDED) ── */
     .video-stage {
       position: fixed;
       inset: 0;
@@ -477,7 +478,7 @@
       }
     }
 
-    /* ── 4. RICKROLL HUD OVERLAY ── */
+    /* ── 4. RICKROLL HUD + "KAT GAYA TERA" BANNER ── */
     #hud-rick {
       position: fixed;
       inset: 0;
@@ -489,6 +490,59 @@
 
     #hud-rick.active {
       opacity: 1;
+    }
+
+    .kat-gaya-banner {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%) scale(1.22);
+      padding: 1.5rem 1.25rem 1.7rem;
+      text-align: center;
+      background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0) 0%,
+        rgba(0, 0, 0, 0.82) 18%,
+        rgba(0, 0, 0, 0.88) 50%,
+        rgba(0, 0, 0, 0.82) 82%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .kat-gaya-banner.show {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+    }
+
+    .kat-gaya-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(3.4rem, 10vw, 7.2rem);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gta-red);
+      text-shadow:
+        0 4px 0 #000,
+        0 10px 32px rgba(0, 0, 0, 0.98),
+        0 0 36px rgba(229, 57, 53, 0.45);
+    }
+
+    .kat-gaya-sub {
+      margin-top: 0.55rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(0.95rem, 2vw, 1.3rem);
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.88);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
     }
 
     .rick-bar {
@@ -621,19 +675,16 @@
     </div>
   </section>
 
-  <!-- VIDEO STAGE (100% YOUTUBE EMBEDS) -->
+  <!-- VIDEO STAGE (100% YOUTUBE LINKS) -->
   <div class="video-stage" aria-hidden="true">
-    <!-- 1. GTA V 1-minute Intro + Loading screen (9_YJnor4XH4 starting at 0:05) -->
     <div id="wrap-gta" class="yt-wrap">
       <div id="player-gta" class="yt-frame-cover"></div>
     </div>
 
-    <!-- 2. GTA V Story Mode Prologue opening cutscene (eVtEKMUp08s: 0:14 -> 0:44.5 right when player control starts) -->
     <div id="wrap-story" class="yt-wrap">
       <div id="player-story" class="yt-frame-cover"></div>
     </div>
 
-    <!-- 3. Sudden Rickroll (dQw4w9WgXcQ) -->
     <div id="wrap-rick" class="yt-wrap">
       <div id="player-rick" class="yt-frame-cover"></div>
     </div>
@@ -671,8 +722,13 @@
     </button>
   </div>
 
-  <!-- 4. RICKROLL HUD -->
+  <!-- 4. RICKROLL HUD + "KAT GAYA TERA" BANNER -->
   <div id="hud-rick">
+    <div id="kat-gaya-banner" class="kat-gaya-banner" role="status" aria-live="polite">
+      <div class="kat-gaya-title">KAT GAYA TERA</div>
+      <div class="kat-gaya-sub">Story Mode Pranked &bull; You Got Rickrolled</div>
+    </div>
+
     <div class="rick-bar">
       <div class="rick-counter-box">
         <span>RICK'S COUNT</span>
@@ -690,18 +746,44 @@
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    // Step 1: 1-Minute GTA V Intro & Loading Screen
-    const GTA_LOADING_YT_ID = '9_YJnor4XH4';
+    // ── YOUTUBE LINKS CONFIGURATION (NO DOWNLOADS NEEDED) ──
+    const YOUTUBE_LINKS = {
+      gtaLoading: 'https://www.youtube.com/watch?v=9_YJnor4XH4&t=5s', // GTA V PC Loading Screen
+      storyMode: 'https://youtu.be/eVtEKMUp08s?si=sX67ryUiP68di_uS',   // GTA 5 Story Mode Prologue
+      rickroll: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'          // Rick Astley - Never Gonna Give You Up
+    };
+
+    function parseYouTubeId(input) {
+      if (!input) return '';
+      const trimmed = input.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      try {
+        const url = new URL(trimmed);
+        if (url.hostname.includes('youtu.be')) {
+          return url.pathname.replace(/^\//, '').split('/')[0];
+        }
+        if (url.searchParams.get('v')) {
+          return url.searchParams.get('v');
+        }
+        const parts = url.pathname.split('/');
+        const embedIdx = parts.findIndex((p) => p === 'embed' || p === 'shorts' || p === 'v');
+        if (embedIdx !== -1 && parts[embedIdx + 1]) {
+          return parts[embedIdx + 1];
+        }
+      } catch (_) {}
+      return trimmed;
+    }
+
+    const GTA_LOADING_YT_ID = parseYouTubeId(YOUTUBE_LINKS.gtaLoading);
     const GTA_LOADING_START_SEC = 5;
     const LOADING_DURATION_MS = 60000;        // 1 minute (60s)
 
-    // Step 2: Story Mode Opening Cutscene -> freezes right at 0:44.5 when player takes control of Michael
-    const STORY_YT_ID = 'eVtEKMUp08s';
+    const STORY_YT_ID = parseYouTubeId(YOUTUBE_LINKS.storyMode);
     const STORY_START_SEC = 14;               // Bank heist intro cutscene begins (0:14)
-    const STORY_CONTROL_HANDOFF_SEC = 44.5;   // Exact moment cutscene ends & player control begins (0:44.5)
+    const STORY_CONTROL_HANDOFF_SEC = 44.5;   // Exact moment cutscene ends & player takes control (0:44.5)
 
-    // Step 3: Sudden Rickroll on Enter
-    const RICK_YT_ID = 'dQw4w9WgXcQ';
+    const RICK_YT_ID = parseYouTubeId(YOUTUBE_LINKS.rickroll);
+    const KAT_GAYA_DELAY_MS = 3600;           // Slams "KAT GAYA TERA" 3.6s after Rickroll starts
     const COMPLETE_FLASH_MS = 850;
     const TOTAL_GAME_MB = 1024;
     const COUNT_KEY = 'gta5_ricks_count_v1';
@@ -722,6 +804,7 @@
     const hudLoading = document.getElementById('hud-loading');
     const hudReady = document.getElementById('hud-ready');
     const hudRick = document.getElementById('hud-rick');
+    const katGayaBanner = document.getElementById('kat-gaya-banner');
 
     const loadingLabelEl = document.getElementById('loading-label');
     const loadingBarFill = document.getElementById('loading-bar-fill');
@@ -752,6 +835,7 @@
     let stageTimer = null;
     let handoffPollTimer = null;
     let handoffFallbackTimer = null;
+    let katGayaTimer = null;
     let isMuted = false;
 
     function getRickCount() {
@@ -792,6 +876,12 @@
       }
     }
 
+    function handleRickStateChange(e) {
+      if (currentPhase === 'rick' && e && e.data === YT.PlayerState.ENDED) {
+        katGayaBanner.classList.add('show');
+      }
+    }
+
     window.onYouTubeIframeAPIReady = function () {
       ytApiReady = true;
 
@@ -810,7 +900,10 @@
       rickPlayer = new YT.Player('player-rick', {
         videoId: RICK_YT_ID,
         playerVars: makePlayerVars(),
-        events: { onError: handlePlayerError }
+        events: {
+          onError: handlePlayerError,
+          onStateChange: handleRickStateChange
+        }
       });
 
       if (pendingStart) {
@@ -840,27 +933,26 @@
         clearTimeout(handoffFallbackTimer);
         handoffFallbackTimer = null;
       }
+      if (katGayaTimer) {
+        clearTimeout(katGayaTimer);
+        katGayaTimer = null;
+      }
     }
 
     // Maps 0..1 elapsed fraction of the 1-minute video to realistic GTA V progress (0..100%)
     function computeProgress(t) {
       if (t <= 0.42) {
-        // 0s -> 25.2s (Rockstar siren/logo + legal screen in video): 0% -> 24%
         return (t / 0.42) * 24;
       }
       if (t <= 0.60) {
-        // 25.2s -> 36.0s (Character loading artwork enters): 24% -> 50%
         return 24 + ((t - 0.42) / 0.18) * 26;
       }
       if (t <= 0.67) {
-        // 36.0s -> 40.2s (Classic 50% disk-read pause)
         return 50;
       }
       if (t <= 0.93) {
-        // 40.2s -> 55.8s (Michael, Trevor, Franklin artwork): 50% -> 96%
         return 50 + ((t - 0.67) / 0.26) * 46;
       }
-      // 55.8s -> 60.0s: 96% -> 100%
       return 96 + Math.min(4, ((t - 0.93) / 0.07) * 4);
     }
 
@@ -886,9 +978,9 @@
       wrapStory.classList.remove('visible');
       wrapRick.classList.remove('visible');
       hudRick.classList.remove('active');
+      katGayaBanner.classList.remove('show');
       hudReady.classList.remove('active');
 
-      // Reset loading UI
       loadingLabelEl.innerHTML = 'Loading Story Mode <span id="loading-pct">0%</span>';
       loadingBarFill.classList.remove('complete');
       gtaSpinner.classList.remove('done');
@@ -932,7 +1024,6 @@
 
         const t = elapsed / LOADING_DURATION_MS;
 
-        // Fade in loading HUD right after the video's built-in Rockstar logo & legal screen (~25s in)
         if (elapsed >= 25000 && !hudLoading.classList.contains('active')) {
           hudLoading.classList.add('active');
         }
@@ -976,12 +1067,10 @@
         handoffFallbackTimer = null;
       }
 
-      // Freeze the Story Mode video right at the moment player control begins
       if (storyPlayer && typeof storyPlayer.pauseVideo === 'function') {
         storyPlayer.pauseVideo();
       }
 
-      // Show "PRESS ENTER TO PLAY" prompt
       hudReady.classList.add('active');
     }
 
@@ -990,7 +1079,6 @@
       clearTimers();
       currentPhase = 'story';
 
-      // Show 100% green completion state briefly
       hudLoading.classList.add('active');
       document.getElementById('loading-pct').textContent = '100%';
       loadingBarFill.style.width = '100%';
@@ -1007,7 +1095,6 @@
         }
         wrapGta.classList.remove('visible');
 
-        // Start Story Mode opening cutscene (0:14 -> 0:44.5)
         wrapStory.classList.add('visible');
         if (storyPlayer && typeof storyPlayer.loadVideoById === 'function') {
           storyPlayer.unMute();
@@ -1018,7 +1105,6 @@
           });
         }
 
-        // Watch timestamp closely and pause at 0:44.5 right when player control starts
         handoffPollTimer = setInterval(() => {
           if (currentPhase !== 'story') return;
           if (storyPlayer && typeof storyPlayer.getCurrentTime === 'function') {
@@ -1029,7 +1115,6 @@
           }
         }, 120);
 
-        // Safety fallback in case YouTube player buffering delays time reporting
         handoffFallbackTimer = setTimeout(() => {
           freezeAtCharacterControl();
         }, (STORY_CONTROL_HANDOFF_SEC - STORY_START_SEC + 2.5) * 1000);
@@ -1041,7 +1126,6 @@
       clearTimers();
       currentPhase = 'rick';
 
-      // Stop GTA V loading & Story Mode players immediately
       if (gtaPlayer && typeof gtaPlayer.stopVideo === 'function') {
         gtaPlayer.stopVideo();
       }
@@ -1055,11 +1139,10 @@
       stageVignette.classList.remove('active');
       hudLoading.classList.remove('active');
       hudReady.classList.remove('active');
+      katGayaBanner.classList.remove('show');
 
-      // Increment RICK'S COUNT
       setRickCount(getRickCount() + 1);
 
-      // Sudden smash-cut to Rick Astley fullscreen with sound
       wrapRick.classList.add('visible');
       hudRick.classList.add('active');
 
@@ -1073,10 +1156,18 @@
         }
         rickPlayer.playVideo();
       }
+
+      katGayaTimer = setTimeout(() => {
+        if (currentPhase === 'rick') {
+          katGayaBanner.classList.add('show');
+        }
+      }, KAT_GAYA_DELAY_MS);
     }
 
     function replayAll() {
       clearTimers();
+      katGayaBanner.classList.remove('show');
+
       if (rickPlayer && typeof rickPlayer.stopVideo === 'function') {
         rickPlayer.stopVideo();
       }

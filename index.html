@@ -177,27 +177,12 @@
       font-size: 1rem;
     }
 
-    /* ── VIDEO STAGE ── */
+    /* ── VIDEO STAGE (100% YOUTUBE IFRAME PLAYERS) ── */
     .video-stage {
       position: fixed;
       inset: 0;
       background: #000;
       overflow: hidden;
-    }
-
-    .bg-video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-    }
-
-    .bg-video.visible {
-      opacity: 1;
     }
 
     .yt-wrap {
@@ -212,19 +197,18 @@
       opacity: 1;
     }
 
-    #video-rick.visible,
-    #wrap-rick-yt.visible {
+    #wrap-rick.visible {
       transition: none; /* Instant smash cut for Rickroll */
     }
 
-    /* Crops YouTube top title bar & watermark cleanly */
+    /* Crops YouTube top title bar & bottom watermark cleanly */
     .yt-frame-cover {
       position: absolute;
       top: 50%;
       left: 50%;
       width: max(100vw, 177.78vh);
       height: max(100vh, 56.25vw);
-      transform: translate(-50%, -50%) scale(1.12);
+      transform: translate(-50%, -50%) scale(1.13);
       border: 0;
     }
 
@@ -237,9 +221,9 @@
       background: linear-gradient(
         to top,
         rgba(0, 0, 0, 0.9) 0%,
-        rgba(0, 0, 0, 0.34) 22%,
+        rgba(0, 0, 0, 0.36) 22%,
         rgba(0, 0, 0, 0) 48%,
-        rgba(0, 0, 0, 0.22) 100%
+        rgba(0, 0, 0, 0.24) 100%
       );
       opacity: 0;
       transition: opacity 0.4s ease;
@@ -412,7 +396,7 @@
       color: rgba(255, 255, 255, 0.85);
     }
 
-    /* ── 3. TRIMMED HEIST SCENE (FUNERAL REMOVED) + PRESS ENTER TO PLAY PROMPT ── */
+    /* ── 3. CHARACTER CONTROL HANDOFF + PRESS ENTER TO PLAY PROMPT ── */
     #hud-ready {
       position: fixed;
       inset: 0;
@@ -424,7 +408,8 @@
       padding-bottom: 4.2rem;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.45s ease;
+      background: radial-gradient(circle at 50% 85%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.18) 65%, transparent 100%);
+      transition: opacity 0.3s ease;
     }
 
     #hud-ready.active {
@@ -434,7 +419,7 @@
 
     .ready-badge {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 0.95rem;
+      font-size: 0.98rem;
       font-weight: 700;
       letter-spacing: 0.26em;
       text-transform: uppercase;
@@ -448,9 +433,9 @@
       align-items: center;
       gap: 0.85rem;
       padding: 0.95rem 2.25rem;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.86);
       color: #ffffff;
-      border: 2px solid rgba(255, 255, 255, 0.9);
+      border: 2px solid rgba(255, 255, 255, 0.92);
       border-radius: 2px;
       font-family: 'Barlow Condensed', sans-serif;
       font-size: clamp(1.35rem, 2.6vw, 1.9rem);
@@ -459,7 +444,7 @@
       text-transform: uppercase;
       cursor: pointer;
       backdrop-filter: blur(8px);
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.9);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.92);
       animation: pulsePrompt 1.35s ease-in-out infinite;
       transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
@@ -484,11 +469,11 @@
     @keyframes pulsePrompt {
       0%, 100% {
         transform: scale(1);
-        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.9), 0 0 0 0 rgba(255, 255, 255, 0.35);
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.92), 0 0 0 0 rgba(255, 255, 255, 0.35);
       }
       50% {
         transform: scale(1.035);
-        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.95), 0 0 24px 2px rgba(240, 180, 41, 0.42);
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.96), 0 0 24px 2px rgba(240, 180, 41, 0.45);
       }
     }
 
@@ -561,14 +546,14 @@
       color: #000;
     }
 
-    /* ── MISSING VIDEO FILE WARNING ── */
-    #file-warning {
+    /* ── EMBED FALLBACK TOAST (ONLY IF OPENED VIA file://) ── */
+    #embed-warning {
       position: fixed;
       top: 1.25rem;
       left: 50%;
       transform: translateX(-50%);
       z-index: 60;
-      max-width: 600px;
+      max-width: 580px;
       padding: 0.85rem 1.2rem;
       background: rgba(22, 12, 12, 0.94);
       border: 1px solid rgba(240, 180, 41, 0.65);
@@ -580,11 +565,11 @@
       display: none;
     }
 
-    #file-warning.show {
+    #embed-warning.show {
       display: block;
     }
 
-    #file-warning code {
+    #embed-warning code {
       color: var(--gta-gold);
       font-weight: 600;
     }
@@ -636,26 +621,26 @@
     </div>
   </section>
 
-  <!-- VIDEO STAGE -->
+  <!-- VIDEO STAGE (100% YOUTUBE EMBEDS) -->
   <div class="video-stage" aria-hidden="true">
-    <!-- 1. GTA V Loading screen video (Michael, Trevor, Franklin artwork) -->
-    <video id="video-gta" class="bg-video" src="gta5-loading.mp4" preload="auto" playsinline></video>
-
-    <!-- 2. Story Mode Heist clip (0:14 -> 6:30, entire funeral scene from 6:35 onward cut out) -->
-    <video id="video-story" class="bg-video" src="gta5-story.mp4" preload="auto" playsinline></video>
-    <div id="wrap-story-yt" class="yt-wrap">
-      <div id="player-story-yt" class="yt-frame-cover"></div>
+    <!-- 1. GTA V 1-minute Intro + Loading screen (9_YJnor4XH4 starting at 0:05) -->
+    <div id="wrap-gta" class="yt-wrap">
+      <div id="player-gta" class="yt-frame-cover"></div>
     </div>
 
-    <!-- 3. Sudden Rickroll video -->
-    <video id="video-rick" class="bg-video" src="rickroll.mp4" preload="auto" playsinline loop></video>
-    <div id="wrap-rick-yt" class="yt-wrap">
-      <div id="player-rick-yt" class="yt-frame-cover"></div>
+    <!-- 2. GTA V Story Mode Prologue opening cutscene (eVtEKMUp08s: 0:14 -> 0:44.5 right when player control starts) -->
+    <div id="wrap-story" class="yt-wrap">
+      <div id="player-story" class="yt-frame-cover"></div>
+    </div>
+
+    <!-- 3. Sudden Rickroll (dQw4w9WgXcQ) -->
+    <div id="wrap-rick" class="yt-wrap">
+      <div id="player-rick" class="yt-frame-cover"></div>
     </div>
   </div>
   <div id="stage-vignette" class="stage-vignette"></div>
 
-  <!-- 2. GTA V LOADING HUD (0% -> 100%) -->
+  <!-- 2. GTA V LOADING HUD (0% -> 100% OVER 1 MINUTE) -->
   <div id="hud-loading">
     <button id="btn-test-cut" class="test-cut-btn" type="button">Skip to 100%</button>
     <div class="loading-bottom">
@@ -676,9 +661,9 @@
     </div>
   </div>
 
-  <!-- 3. STORY MODE HEIST SCENE + PRESS ENTER TO PLAY PROMPT -->
+  <!-- 3. CHARACTER CONTROL HANDOFF -> PRESS ENTER TO PLAY PROMPT -->
   <div id="hud-ready">
-    <div class="ready-badge">Story Mode Ready &bull; 1.00 GB Loaded</div>
+    <div class="ready-badge">Control Ready &bull; Take Control of Michael</div>
     <button id="btn-press-enter" class="press-enter-btn" type="button">
       <span>Press</span>
       <span class="press-enter-key">ENTER ↵</span>
@@ -698,23 +683,27 @@
     </div>
   </div>
 
-  <!-- MISSING FILE WARNING -->
-  <div id="file-warning" role="alert">
-    Could not load <code id="missing-file-name">gta5-loading.mp4</code>. Make sure
-    <code>gta5-loading.mp4</code> and <code>rickroll.mp4</code> are in the same folder as <code>index.html</code>.
+  <!-- EMBED WARNING (ONLY IF OPENED DIRECTLY VIA file:// ON LOCAL DISK) -->
+  <div id="embed-warning" role="alert">
+    YouTube blocks embedded playback from local <code>file://</code> paths. Upload this <code>index.html</code> to GitHub Pages (or run <code>python -m http.server 8000</code> locally) so YouTube videos play normally.
   </div>
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    const STORY_YT_ID = 'eVtEKMUp08s';      // GTA 5 PS5 - Mission #1 - Prologue (Heist)
-    const STORY_CLIP_START_SEC = 14;        // Starts right when the masked heist crew enters with guns (0:14)
-    const STORY_CLIP_END_SEC = 390;         // Cuts off at 6:30 right before the funeral scene (6:35 - 8:02)
-    const RICK_YT_ID = 'dQw4w9WgXcQ';       // Fallback Rickroll if rickroll.mp4 is not uploaded
+    // Step 1: 1-Minute GTA V Intro & Loading Screen
+    const GTA_LOADING_YT_ID = '9_YJnor4XH4';
+    const GTA_LOADING_START_SEC = 5;
+    const LOADING_DURATION_MS = 60000;        // 1 minute (60s)
 
-    const LOADING_DURATION_MS = 60000;      // 1 minute (60s) loading bar from 0% -> 100%
-    const COMPLETE_FLASH_MS = 850;          // Brief 0.85s flash showing 100% Complete
-    const STORY_PROMPT_DELAY_MS = 3500;     // 3.5s into the heist clip before "PRESS ENTER TO PLAY" appears
-    const TOTAL_GAME_MB = 1024;             // 1.00 GB = 1024 MB
+    // Step 2: Story Mode Opening Cutscene -> freezes right at 0:44.5 when player takes control of Michael
+    const STORY_YT_ID = 'eVtEKMUp08s';
+    const STORY_START_SEC = 14;               // Bank heist intro cutscene begins (0:14)
+    const STORY_CONTROL_HANDOFF_SEC = 44.5;   // Exact moment cutscene ends & player control begins (0:44.5)
+
+    // Step 3: Sudden Rickroll on Enter
+    const RICK_YT_ID = 'dQw4w9WgXcQ';
+    const COMPLETE_FLASH_MS = 850;
+    const TOTAL_GAME_MB = 1024;
     const COUNT_KEY = 'gta5_ricks_count_v1';
 
     const TIPS = [
@@ -726,11 +715,9 @@
     ];
 
     const screenLaunch = document.getElementById('screen-launch');
-    const videoGta = document.getElementById('video-gta');
-    const videoStory = document.getElementById('video-story');
-    const wrapStoryYt = document.getElementById('wrap-story-yt');
-    const videoRick = document.getElementById('video-rick');
-    const wrapRickYt = document.getElementById('wrap-rick-yt');
+    const wrapGta = document.getElementById('wrap-gta');
+    const wrapStory = document.getElementById('wrap-story');
+    const wrapRick = document.getElementById('wrap-rick');
     const stageVignette = document.getElementById('stage-vignette');
     const hudLoading = document.getElementById('hud-loading');
     const hudReady = document.getElementById('hud-ready');
@@ -751,21 +738,21 @@
     const btnPressEnter = document.getElementById('btn-press-enter');
     const btnMute = document.getElementById('btn-mute');
     const btnReplay = document.getElementById('btn-replay');
-    const fileWarning = document.getElementById('file-warning');
-    const missingFileName = document.getElementById('missing-file-name');
+    const embedWarning = document.getElementById('embed-warning');
+
+    let gtaPlayer = null;
+    let storyPlayer = null;
+    let rickPlayer = null;
+    let ytApiReady = false;
+    let pendingStart = false;
 
     let currentPhase = 'launch'; // launch | loading | story | ready | rick
     let animFrameId = null;
     let tipTimer = null;
     let stageTimer = null;
-    let promptTimer = null;
-    let clipTrimTimer = null;
+    let handoffPollTimer = null;
+    let handoffFallbackTimer = null;
     let isMuted = false;
-
-    let hasLocalStory = true;
-    let hasLocalRick = true;
-    let storyYtPlayer = null;
-    let rickYtPlayer = null;
 
     function getRickCount() {
       const raw = parseInt(localStorage.getItem(COUNT_KEY) || '0', 10);
@@ -780,40 +767,6 @@
     }
 
     setRickCount(getRickCount());
-
-    videoGta.addEventListener('error', () => {
-      missingFileName.textContent = 'gta5-loading.mp4';
-      fileWarning.classList.add('show');
-    });
-
-    // Keep gta5-loading.mp4 inside the character artwork window (Michael, Trevor, Franklin with guns)
-    videoGta.addEventListener('timeupdate', () => {
-      if (currentPhase !== 'loading') return;
-      if (Number.isFinite(videoGta.duration) && videoGta.duration > 70 && videoGta.currentTime >= 66) {
-        videoGta.currentTime = 5;
-      }
-    });
-
-    // If gta5-story.mp4 is not uploaded locally, seamlessly use YouTube video eVtEKMUp08s
-    videoStory.addEventListener('error', () => {
-      hasLocalStory = false;
-    });
-
-    // Cut out the funeral scene (6:35+) on local gta5-story.mp4 whether full or pre-trimmed
-    videoStory.addEventListener('timeupdate', () => {
-      if (currentPhase !== 'story' && currentPhase !== 'ready') return;
-      const isFullUntrimmed = Number.isFinite(videoStory.duration) && videoStory.duration > 400;
-      const maxAllowed = isFullUntrimmed ? STORY_CLIP_END_SEC : Math.max(1, videoStory.duration - 0.25);
-      const loopStart = isFullUntrimmed ? STORY_CLIP_START_SEC : 0;
-      if (videoStory.currentTime >= maxAllowed) {
-        videoStory.currentTime = loopStart;
-      }
-    });
-
-    // If rickroll.mp4 is not uploaded locally, fall back to YouTube Rickroll
-    videoRick.addEventListener('error', () => {
-      hasLocalRick = false;
-    });
 
     function makePlayerVars() {
       const vars = {
@@ -833,16 +786,37 @@
       return vars;
     }
 
+    function handlePlayerError(e) {
+      if (e && (e.data === 101 || e.data === 150 || e.data === 153 || location.protocol === 'file:')) {
+        embedWarning.classList.add('show');
+      }
+    }
+
     window.onYouTubeIframeAPIReady = function () {
-      storyYtPlayer = new YT.Player('player-story-yt', {
-        videoId: STORY_YT_ID,
-        playerVars: makePlayerVars()
+      ytApiReady = true;
+
+      gtaPlayer = new YT.Player('player-gta', {
+        videoId: GTA_LOADING_YT_ID,
+        playerVars: makePlayerVars(),
+        events: { onError: handlePlayerError }
       });
 
-      rickYtPlayer = new YT.Player('player-rick-yt', {
-        videoId: RICK_YT_ID,
-        playerVars: makePlayerVars()
+      storyPlayer = new YT.Player('player-story', {
+        videoId: STORY_YT_ID,
+        playerVars: makePlayerVars(),
+        events: { onError: handlePlayerError }
       });
+
+      rickPlayer = new YT.Player('player-rick', {
+        videoId: RICK_YT_ID,
+        playerVars: makePlayerVars(),
+        events: { onError: handlePlayerError }
+      });
+
+      if (pendingStart) {
+        pendingStart = false;
+        startLoadingPhase();
+      }
     };
 
     function clearTimers() {
@@ -858,59 +832,47 @@
         clearTimeout(stageTimer);
         stageTimer = null;
       }
-      if (promptTimer) {
-        clearTimeout(promptTimer);
-        promptTimer = null;
+      if (handoffPollTimer) {
+        clearInterval(handoffPollTimer);
+        handoffPollTimer = null;
       }
-      if (clipTrimTimer) {
-        clearInterval(clipTrimTimer);
-        clipTrimTimer = null;
+      if (handoffFallbackTimer) {
+        clearTimeout(handoffFallbackTimer);
+        handoffFallbackTimer = null;
       }
     }
 
-    // Realistic 1-minute curve from 0% -> 100%
+    // Maps 0..1 elapsed fraction of the 1-minute video to realistic GTA V progress (0..100%)
     function computeProgress(t) {
-      if (t <= 0.45) {
-        // 0s -> 27s: 0% -> 50%
-        return (t / 0.45) * 50;
+      if (t <= 0.42) {
+        // 0s -> 25.2s (Rockstar siren/logo + legal screen in video): 0% -> 24%
+        return (t / 0.42) * 24;
       }
-      if (t <= 0.52) {
-        // 27s -> 31.2s: classic 50% disk-read pause
+      if (t <= 0.60) {
+        // 25.2s -> 36.0s (Character loading artwork enters): 24% -> 50%
+        return 24 + ((t - 0.42) / 0.18) * 26;
+      }
+      if (t <= 0.67) {
+        // 36.0s -> 40.2s (Classic 50% disk-read pause)
         return 50;
       }
-      if (t <= 0.90) {
-        // 31.2s -> 54s: 50% -> 96%
-        return 50 + ((t - 0.52) / 0.38) * 46;
+      if (t <= 0.93) {
+        // 40.2s -> 55.8s (Michael, Trevor, Franklin artwork): 50% -> 96%
+        return 50 + ((t - 0.67) / 0.26) * 46;
       }
-      // 54s -> 60s: 96% -> 100%
-      return 96 + Math.min(4, ((t - 0.90) / 0.10) * 4);
+      // 55.8s -> 60.0s: 96% -> 100%
+      return 96 + Math.min(4, ((t - 0.93) / 0.07) * 4);
     }
 
-    function primeVideoElement(videoEl) {
-      videoEl.muted = true;
-      const p = videoEl.play();
-      if (p && typeof p.then === 'function') {
-        p.then(() => {
-          videoEl.pause();
-          videoEl.currentTime = 0;
-          videoEl.muted = false;
-        }).catch(() => {});
-      }
-    }
-
-    function unlockAudioOnGesture() {
-      if (hasLocalStory) primeVideoElement(videoStory);
-      if (hasLocalRick) primeVideoElement(videoRick);
-
-      if (storyYtPlayer && typeof storyYtPlayer.cueVideoById === 'function') {
-        storyYtPlayer.cueVideoById({
+    function primePlayersOnGesture() {
+      if (storyPlayer && typeof storyPlayer.cueVideoById === 'function') {
+        storyPlayer.cueVideoById({
           videoId: STORY_YT_ID,
-          startSeconds: STORY_CLIP_START_SEC,
-          endSeconds: STORY_CLIP_END_SEC
+          startSeconds: STORY_START_SEC
         });
       }
-      if (rickYtPlayer && typeof rickYtPlayer.cueVideoById === 'function') {
-        rickYtPlayer.cueVideoById(RICK_YT_ID, 0);
+      if (rickPlayer && typeof rickPlayer.cueVideoById === 'function') {
+        rickPlayer.cueVideoById(RICK_YT_ID, 0);
       }
     }
 
@@ -918,13 +880,11 @@
       if (currentPhase !== 'launch') return;
       currentPhase = 'loading';
 
-      unlockAudioOnGesture();
+      primePlayersOnGesture();
 
       screenLaunch.classList.remove('active');
-      videoStory.classList.remove('visible');
-      wrapStoryYt.classList.remove('visible');
-      videoRick.classList.remove('visible');
-      wrapRickYt.classList.remove('visible');
+      wrapStory.classList.remove('visible');
+      wrapRick.classList.remove('visible');
       hudRick.classList.remove('active');
       hudReady.classList.remove('active');
 
@@ -936,17 +896,16 @@
       loadingSpeedEl.textContent = '1.0 MB/s';
       loadingSizeEl.textContent = '0 MB / 1.00 GB Total Game Size';
 
-      const startOffset = (Number.isFinite(videoGta.duration) && videoGta.duration > 70) ? 5 : 0;
-      try {
-        videoGta.currentTime = startOffset;
-      } catch (_) {}
-      videoGta.muted = false;
-      videoGta.volume = 0.9;
-      videoGta.loop = true;
-      videoGta.classList.add('visible');
+      wrapGta.classList.add('visible');
       stageVignette.classList.add('active');
-      hudLoading.classList.add('active');
-      videoGta.play().catch(() => {});
+      hudLoading.classList.remove('active');
+
+      if (gtaPlayer && typeof gtaPlayer.playVideo === 'function') {
+        gtaPlayer.seekTo(GTA_LOADING_START_SEC, true);
+        gtaPlayer.unMute();
+        gtaPlayer.setVolume(88);
+        gtaPlayer.playVideo();
+      }
 
       let tipIdx = 0;
       loadingTipEl.textContent = TIPS[0];
@@ -972,6 +931,12 @@
         }
 
         const t = elapsed / LOADING_DURATION_MS;
+
+        // Fade in loading HUD right after the video's built-in Rockstar logo & legal screen (~25s in)
+        if (elapsed >= 25000 && !hudLoading.classList.contains('active')) {
+          hudLoading.classList.add('active');
+        }
+
         const rawPct = computeProgress(t);
         const pctInt = Math.min(99, Math.floor(rawPct));
         const downloadedMB = Math.min(1018, Math.round((rawPct / 100) * TOTAL_GAME_MB));
@@ -983,7 +948,7 @@
 
         if (now - lastSpeedUpdate > 450) {
           lastSpeedUpdate = now;
-          const isStalled = (t > 0.45 && t <= 0.52);
+          const isStalled = (t > 0.60 && t <= 0.67);
           if (isStalled) {
             loadingSpeedEl.textContent = '0.0 MB/s';
           } else {
@@ -998,12 +963,35 @@
       animFrameId = requestAnimationFrame(tick);
     }
 
+    function freezeAtCharacterControl() {
+      if (currentPhase !== 'story') return;
+      currentPhase = 'ready';
+
+      if (handoffPollTimer) {
+        clearInterval(handoffPollTimer);
+        handoffPollTimer = null;
+      }
+      if (handoffFallbackTimer) {
+        clearTimeout(handoffFallbackTimer);
+        handoffFallbackTimer = null;
+      }
+
+      // Freeze the Story Mode video right at the moment player control begins
+      if (storyPlayer && typeof storyPlayer.pauseVideo === 'function') {
+        storyPlayer.pauseVideo();
+      }
+
+      // Show "PRESS ENTER TO PLAY" prompt
+      hudReady.classList.add('active');
+    }
+
     function reach100Percent() {
       if (currentPhase !== 'loading') return;
       clearTimers();
       currentPhase = 'story';
 
-      // Show 100% completion on bar briefly
+      // Show 100% green completion state briefly
+      hudLoading.classList.add('active');
       document.getElementById('loading-pct').textContent = '100%';
       loadingBarFill.style.width = '100%';
       loadingBarFill.classList.add('complete');
@@ -1014,47 +1002,37 @@
 
       stageTimer = setTimeout(() => {
         hudLoading.classList.remove('active');
-        videoGta.pause();
-        videoGta.classList.remove('visible');
+        if (gtaPlayer && typeof gtaPlayer.stopVideo === 'function') {
+          gtaPlayer.stopVideo();
+        }
+        wrapGta.classList.remove('visible');
 
-        if (hasLocalStory) {
-          // Play Story Mode Heist (0:14 -> 6:30 if full video, or 0:00 -> end if already trimmed)
-          const isFullUntrimmed = Number.isFinite(videoStory.duration) && videoStory.duration > 400;
-          try {
-            videoStory.currentTime = isFullUntrimmed ? STORY_CLIP_START_SEC : 0;
-          } catch (_) {}
-          videoStory.muted = false;
-          videoStory.volume = 0.95;
-          videoStory.classList.add('visible');
-          videoStory.play().catch(() => {});
-        } else {
-          // Play YouTube Heist clip (0:14 -> 6:30, cutting out the funeral at 6:35+)
-          wrapStoryYt.classList.add('visible');
-          if (storyYtPlayer && typeof storyYtPlayer.loadVideoById === 'function') {
-            storyYtPlayer.unMute();
-            storyYtPlayer.setVolume(95);
-            storyYtPlayer.loadVideoById({
-              videoId: STORY_YT_ID,
-              startSeconds: STORY_CLIP_START_SEC,
-              endSeconds: STORY_CLIP_END_SEC
-            });
-          }
-          // Loop strictly within the heist window (0:14 -> 6:30) so the funeral never plays
-          clipTrimTimer = setInterval(() => {
-            if ((currentPhase === 'story' || currentPhase === 'ready') && storyYtPlayer && typeof storyYtPlayer.getCurrentTime === 'function') {
-              const cur = storyYtPlayer.getCurrentTime();
-              if (cur >= STORY_CLIP_END_SEC - 0.5) {
-                storyYtPlayer.seekTo(STORY_CLIP_START_SEC, true);
-              }
-            }
-          }, 400);
+        // Start Story Mode opening cutscene (0:14 -> 0:44.5)
+        wrapStory.classList.add('visible');
+        if (storyPlayer && typeof storyPlayer.loadVideoById === 'function') {
+          storyPlayer.unMute();
+          storyPlayer.setVolume(95);
+          storyPlayer.loadVideoById({
+            videoId: STORY_YT_ID,
+            startSeconds: STORY_START_SEC
+          });
         }
 
-        // Show "PRESS ENTER TO PLAY" after 3.5s of the heist scene
-        promptTimer = setTimeout(() => {
-          currentPhase = 'ready';
-          hudReady.classList.add('active');
-        }, STORY_PROMPT_DELAY_MS);
+        // Watch timestamp closely and pause at 0:44.5 right when player control starts
+        handoffPollTimer = setInterval(() => {
+          if (currentPhase !== 'story') return;
+          if (storyPlayer && typeof storyPlayer.getCurrentTime === 'function') {
+            const cur = storyPlayer.getCurrentTime();
+            if (cur >= STORY_CONTROL_HANDOFF_SEC) {
+              freezeAtCharacterControl();
+            }
+          }
+        }, 120);
+
+        // Safety fallback in case YouTube player buffering delays time reporting
+        handoffFallbackTimer = setTimeout(() => {
+          freezeAtCharacterControl();
+        }, (STORY_CONTROL_HANDOFF_SEC - STORY_START_SEC + 2.5) * 1000);
       }, COMPLETE_FLASH_MS);
     }
 
@@ -1063,15 +1041,16 @@
       clearTimers();
       currentPhase = 'rick';
 
-      // Abruptly stop GTA V loading & Story Mode Heist videos
-      videoGta.pause();
-      videoGta.classList.remove('visible');
-      videoStory.pause();
-      videoStory.classList.remove('visible');
-      if (storyYtPlayer && typeof storyYtPlayer.stopVideo === 'function') {
-        storyYtPlayer.stopVideo();
+      // Stop GTA V loading & Story Mode players immediately
+      if (gtaPlayer && typeof gtaPlayer.stopVideo === 'function') {
+        gtaPlayer.stopVideo();
       }
-      wrapStoryYt.classList.remove('visible');
+      wrapGta.classList.remove('visible');
+
+      if (storyPlayer && typeof storyPlayer.stopVideo === 'function') {
+        storyPlayer.stopVideo();
+      }
+      wrapStory.classList.remove('visible');
 
       stageVignette.classList.remove('active');
       hudLoading.classList.remove('active');
@@ -1080,49 +1059,38 @@
       // Increment RICK'S COUNT
       setRickCount(getRickCount() + 1);
 
-      // Suddenly play Rickroll full screen with audio
+      // Sudden smash-cut to Rick Astley fullscreen with sound
+      wrapRick.classList.add('visible');
       hudRick.classList.add('active');
-      if (hasLocalRick) {
-        try {
-          videoRick.currentTime = 0;
-        } catch (_) {}
-        videoRick.muted = isMuted;
-        videoRick.volume = 1.0;
-        videoRick.classList.add('visible');
-        videoRick.play().catch(() => {});
-      } else {
-        wrapRickYt.classList.add('visible');
-        if (rickYtPlayer && typeof rickYtPlayer.playVideo === 'function') {
-          rickYtPlayer.seekTo(0, true);
-          if (isMuted) {
-            rickYtPlayer.mute();
-          } else {
-            rickYtPlayer.unMute();
-            rickYtPlayer.setVolume(100);
-          }
-          rickYtPlayer.playVideo();
+
+      if (rickPlayer && typeof rickPlayer.playVideo === 'function') {
+        rickPlayer.seekTo(0, true);
+        if (isMuted) {
+          rickPlayer.mute();
+        } else {
+          rickPlayer.unMute();
+          rickPlayer.setVolume(100);
         }
+        rickPlayer.playVideo();
       }
     }
 
     function replayAll() {
       clearTimers();
-      videoRick.pause();
-      videoRick.classList.remove('visible');
-      if (rickYtPlayer && typeof rickYtPlayer.stopVideo === 'function') {
-        rickYtPlayer.stopVideo();
+      if (rickPlayer && typeof rickPlayer.stopVideo === 'function') {
+        rickPlayer.stopVideo();
       }
-      wrapRickYt.classList.remove('visible');
+      wrapRick.classList.remove('visible');
 
-      videoStory.pause();
-      videoStory.classList.remove('visible');
-      if (storyYtPlayer && typeof storyYtPlayer.stopVideo === 'function') {
-        storyYtPlayer.stopVideo();
+      if (storyPlayer && typeof storyPlayer.stopVideo === 'function') {
+        storyPlayer.stopVideo();
       }
-      wrapStoryYt.classList.remove('visible');
+      wrapStory.classList.remove('visible');
 
-      videoGta.pause();
-      videoGta.classList.remove('visible');
+      if (gtaPlayer && typeof gtaPlayer.stopVideo === 'function') {
+        gtaPlayer.stopVideo();
+      }
+      wrapGta.classList.remove('visible');
 
       stageVignette.classList.remove('active');
       hudRick.classList.remove('active');
@@ -1132,17 +1100,24 @@
       currentPhase = 'launch';
     }
 
-    btnLaunch.addEventListener('click', startLoadingPhase);
+    btnLaunch.addEventListener('click', () => {
+      if (ytApiReady) {
+        startLoadingPhase();
+      } else {
+        pendingStart = true;
+        btnLaunch.querySelector('span').textContent = 'Initializing...';
+      }
+    });
+
     btnTestCut.addEventListener('click', reach100Percent);
     btnPressEnter.addEventListener('click', triggerRickroll);
 
     btnMute.addEventListener('click', () => {
       isMuted = !isMuted;
       btnMute.textContent = isMuted ? 'Unmute' : 'Mute';
-      videoRick.muted = isMuted;
-      if (rickYtPlayer) {
-        if (isMuted && typeof rickYtPlayer.mute === 'function') rickYtPlayer.mute();
-        if (!isMuted && typeof rickYtPlayer.unMute === 'function') rickYtPlayer.unMute();
+      if (rickPlayer) {
+        if (isMuted && typeof rickPlayer.mute === 'function') rickPlayer.mute();
+        if (!isMuted && typeof rickPlayer.unMute === 'function') rickPlayer.unMute();
       }
     });
 
@@ -1152,7 +1127,7 @@
       if (e.key === 'Enter' || e.key === ' ') {
         if (currentPhase === 'launch') {
           e.preventDefault();
-          startLoadingPhase();
+          btnLaunch.click();
         } else if (currentPhase === 'ready') {
           e.preventDefault();
           triggerRickroll();
